@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IBM News — Return 16</title>
+  <meta name="description" content="Latest IBM announcements and Redbooks publications, combined into one feed.">
+  <link rel="icon" href="../../images/sparkle-heart.png" type="image/png">
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    .news-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .news-toolbar__label {
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .news-filter-btn {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      background: var(--lavender);
+      color: var(--lavender-deep);
+      border: 1.5px solid transparent;
+      padding: 0.2rem 0.65rem;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .news-filter-btn:hover {
+      background: var(--lavender-mid);
+      color: var(--lavender-deep);
+    }
+
+    .news-filter-btn.active {
+      background: var(--lavender-deep);
+      color: #fff;
+      border-color: var(--lavender-deep);
+    }
+
+    .news-status {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-left: auto;
+      min-height: 1.2em;
+    }
+
+    .news-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .news-card {
+      background: var(--pink-card);
+      border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .news-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .news-card__source {
+      font-size: 0.68rem;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--pink-strong);
+    }
+
+    .news-card__title {
+      font-size: 0.975rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .news-card__title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .news-card__title a:hover {
+      color: var(--pink-strong);
+    }
+
+    .news-card__desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .news-card__meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.25rem;
+      flex-wrap: wrap;
+    }
+
+    .news-card__date {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .news-skeleton {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .news-skeleton__item {
+      background: var(--pink-card);
+      border: 2px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .skel {
+      background: linear-gradient(90deg, var(--border-mid) 25%, var(--border-light) 50%, var(--border-mid) 75%);
+      background-size: 200% 100%;
+      border-radius: var(--radius-sm);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .news-error {
+      background: var(--lavender);
+      border: 1.5px solid var(--lavender-mid);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--lavender-deep);
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../../index.html" class="site-logo" aria-label="Return 16 — Home">
+        <img src="../../images/pink-bow.png" alt="" class="bow" width="40" height="40">
+        <div class="site-title">Return 16<span>a personal tech blog</span></div>
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <nav id="main-nav" class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html">Home</a>
+        <a href="../../mainframe/index.html" class="active">Mainframe</a>
+        <a href="../../computing/index.html">Computing &amp; Tech</a>
+        <a href="../../mathematics/index.html">Mathematics</a>
+        <a href="../../resources.html">Resources</a>
+        <a href="../../history.html">Post History</a>
+        <a href="../../about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-wrapper page-wrapper--narrow">
+
+      <div class="post-header">
+        <div class="post-header__category">
+          <a href="../index.html">Mainframe</a>
+          <span aria-hidden="true">›</span> IBM News
+        </div>
+        <h1 class="post-header__title">IBM News</h1>
+        <p style="font-size:0.9rem;color:var(--text-muted);font-family:var(--font-mono);">
+          IBM announcements &amp; Redbooks — combined feed
+        </p>
+      </div>
+
+      <div class="news-toolbar" role="search" aria-label="Filter news by source">
+        <span class="news-toolbar__label">Source:</span>
+        <button class="news-filter-btn active" data-source="all">All</button>
+        <button class="news-filter-btn" data-source="ibm">IBM Newsroom</button>
+        <button class="news-filter-btn" data-source="redbooks">IBM Redbooks</button>
+        <span class="news-status" id="news-status" aria-live="polite"></span>
+      </div>
+
+      <div id="news-output">
+        <!-- skeleton while loading -->
+        <div class="news-skeleton" id="news-skeleton" aria-hidden="true">
+          <div class="news-skeleton__item"><div class="skel" style="height:0.65rem;width:5rem"></div><div class="skel" style="height:1rem;width:80%"></div><div class="skel" style="height:0.75rem;width:60%"></div><div class="skel" style="height:0.75rem;width:40%"></div></div>
+          <div class="news-skeleton__item"><div class="skel" style="height:0.65rem;width:4rem"></div><div class="skel" style="height:1rem;width:70%"></div><div class="skel" style="height:0.75rem;width:55%"></div><div class="skel" style="height:0.75rem;width:35%"></div></div>
+          <div class="news-skeleton__item"><div class="skel" style="height:0.65rem;width:5rem"></div><div class="skel" style="height:1rem;width:75%"></div><div class="skel" style="height:0.75rem;width:50%"></div><div class="skel" style="height:0.75rem;width:45%"></div></div>
+        </div>
+        <div class="news-grid" id="news-grid"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <img src="../../images/pink-bow.png" alt="" class="footer-bow" width="36" height="36">
+      <p class="footer-text">Return 16 &mdash; a personal tech blog</p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="../../index.html">Home</a>
+        <a href="../../mainframe/index.html">Mainframe</a>
+        <a href="../../computing/index.html">Computing &amp; Tech</a>
+        <a href="../../mathematics/index.html">Mathematics</a>
+        <a href="../../resources.html">Resources</a>
+        <a href="../../history.html">Post History</a>
+        <a href="../../about.html">About</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    function toggleNav(btn) {
+      const nav = document.getElementById('main-nav');
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    }
+
+    (function () {
+      const RSS2JSON = 'https://api.rss2json.com/v1/api.json?rss_url=';
+      const FEEDS = [
+        { key: 'ibm',      label: 'IBM Newsroom', url: 'https://newsroom.ibm.com/announcements?pagetemplate=rss' },
+        { key: 'redbooks', label: 'IBM Redbooks',  url: 'https://www.redbooks.ibm.com/rss/all.xml?Open' }
+      ];
+
+      const grid     = document.getElementById('news-grid');
+      const skeleton = document.getElementById('news-skeleton');
+      const status   = document.getElementById('news-status');
+      const filterBtns = document.querySelectorAll('.news-filter-btn');
+
+      let allItems = [];   // { source, label, title, link, date, desc }
+      let activeSource = 'all';
+
+      /* ---- fetch helpers ---- */
+      function fetchFeed(feed) {
+        const url = RSS2JSON + encodeURIComponent(feed.url);
+        return fetch(url)
+          .then(r => {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          })
+          .then(data => {
+            if (data.status !== 'ok') throw new Error('Feed error: ' + (data.message || data.status));
+            return (data.items || []).map(item => ({
+              source: feed.key,
+              label:  feed.label,
+              title:  (item.title || '').trim(),
+              link:   item.link || '',
+              date:   parseDate(item.pubDate),
+              desc:   stripHtml(item.description || item.content || '')
+            }));
+          });
+      }
+
+      function stripHtml(str) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = str;
+        return tmp.textContent || tmp.innerText || '';
+      }
+
+      function parseDate(str) {
+        if (!str) return null;
+        const d = new Date(str);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function formatDate(d) {
+        if (!d) return '';
+        return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+
+      /* ---- render ---- */
+      function render() {
+        const filtered = activeSource === 'all'
+          ? allItems
+          : allItems.filter(i => i.source === activeSource);
+
+        grid.innerHTML = '';
+
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="color:var(--text-muted);font-size:0.875rem;">No items to display.</p>';
+          return;
+        }
+
+        filtered.forEach(item => {
+          const card = document.createElement('article');
+          card.className = 'news-card';
+          card.dataset.source = item.source;
+          card.innerHTML =
+            '<div class="news-card__source">' + escHtml(item.label) + '</div>' +
+            '<h2 class="news-card__title"><a href="' + escHtml(item.link) + '" target="_blank" rel="noopener noreferrer">' + escHtml(item.title) + '</a></h2>' +
+            (item.desc ? '<p class="news-card__desc">' + escHtml(item.desc) + '</p>' : '') +
+            '<div class="news-card__meta"><span class="news-card__date">' + formatDate(item.date) + '</span></div>';
+          grid.appendChild(card);
+        });
+
+        status.textContent = filtered.length + ' item' + (filtered.length === 1 ? '' : 's');
+      }
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ---- filter buttons ---- */
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSource = btn.dataset.source;
+          filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+          render();
+        });
+      });
+
+      /* ---- load ---- */
+      status.textContent = 'Loading…';
+      Promise.allSettled(FEEDS.map(fetchFeed)).then(results => {
+        skeleton.hidden = true;
+
+        const errors = [];
+        results.forEach((result, i) => {
+          if (result.status === 'fulfilled') {
+            allItems = allItems.concat(result.value);
+          } else {
+            errors.push(FEEDS[i].label);
+          }
+        });
+
+        // Sort newest first (items without a date go to the end)
+        allItems.sort((a, b) => {
+          if (!a.date && !b.date) return 0;
+          if (!a.date) return 1;
+          if (!b.date) return -1;
+          return b.date - a.date;
+        });
+
+        if (errors.length) {
+          const err = document.createElement('div');
+          err.className = 'news-error';
+          err.textContent = 'Could not load: ' + errors.join(', ') + '. This may be a temporary network issue — try refreshing.';
+          document.getElementById('news-output').prepend(err);
+        }
+
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
