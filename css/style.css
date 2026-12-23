@@ -571,6 +571,19 @@ a:hover { color: var(--text-link-hover); text-decoration: underline; }
   padding: 0;
   font-size: inherit;
 }
+/* Python syntax highlighting (VS Code Dark+ colours) */
+.post-body pre.code-python { background: #1e1e1e; color: #d4d4d4; }
+.tok-com   { color: #6a9955; }
+.tok-str   { color: #ce9178; }
+.tok-esc   { color: #d7ba7d; }
+.tok-num   { color: #b5cea8; }
+.tok-ctrl  { color: #c586c0; }
+.tok-kw    { color: #569cd6; }
+.tok-fn    { color: #dcdcaa; }
+.tok-const { color: #4fc1ff; }
+.tok-var   { color: #9cdcfe; }
+
+
 
 .post-body hr {
   border: none;

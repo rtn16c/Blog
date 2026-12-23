@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Running Local LLMs with Ollama and Python: From CLI Chat to Agentic AI — Return 16</title>
+  <meta name="description" content="How to run a local LLM on Windows 11 with Ollama, then build a basic agentic AI loop in Python by giving the model tools — plus the pros and cons of self-hosting.">
+  <link rel="icon" href="../../images/sparkle-heart.png" type="image/png">
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../../index.html" class="site-logo" aria-label="Return 16 — Home">
+        <img src="../../images/pink-bow.png" alt="" class="bow" width="40" height="40">
+        <div class="site-title">Return 16<span>a personal tech blog</span></div>
+      </a>
+      <button class="hamburger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav(this)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <nav id="main-nav" class="site-nav" aria-label="Main navigation">
+        <a href="../../index.html">Home</a>
+        <a href="../../mainframe/index.html">Mainframe</a>
+        <a href="../../computing/index.html" class="active">Computing &amp; Tech</a>
+        <a href="../../mathematics/index.html">Mathematics</a>
+        <a href="../../resources.html">Resources</a>
+        <a href="../../history.html">Post History</a>
+        <a href="../../about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="page-wrapper page-wrapper--narrow">
+
+      <article>
+        <header class="post-header">
+          <div class="post-header__category">
+            <a href="../../computing/index.html">Computing &amp; Tech</a> · AI
+          </div>
+          <h1 class="post-header__title">Running Local LLMs with Ollama and Python: From CLI Chat to Agentic AI</h1>
+          <div class="post-header__meta">
+            <time datetime="2026-12-23">23 December 2026</time>
+            <div class="post-header__tags">
+              <span class="tag">ollama</span>
+              <span class="tag">llm</span>
+              <span class="tag">python</span>
+              <span class="tag">agentic-ai</span>
+              <span class="tag">self-hosting</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="post-body">
+
+          <h2>Prerequisites</h2>
+
+          <p>This article covers how to run local LLM models on a Windows 11 environment with Python. It is assumed the user already has Python installed.</p>
+
+          <h2>Text-based AI</h2>
+
+          <p>Install Ollama with PowerShell:</p>
+
+          <pre><code>irm https://ollama.com/install.ps1 | iex</code></pre>
+
+          <p>Pull (if it is not already downloaded) and run a model:</p>
+
+          <pre><code>ollama run qwen2.5:3b</code></pre>
+
+          <p>Alternatively, you can perform the pull and run in separate commands:</p>
+
+          <pre><code>ollama pull qwen2.5:3b
+
+ollama run qwen2.5:3b</code></pre>
+
+          <p>This will open a basic CLI chat with the LLM model.</p>
+
+          <h2>Agentic AI</h2>
+
+          <p>When people talk about Agentic AI, the 'Agentic' part refers to the code around the LLM that allows it to perform actions (usually autonomously). A CLI chat with an LLM like the one opened just above has the ability to answer questions, but it can't actually interact with your computer in any meaningful way. In fact, if you ask it to do something like write a file, it will refuse, or give you a roundabout way of completing the work — like writing a script for you that it also cannot execute itself.</p>
+
+          <h3>Sample</h3>
+
+          <pre><code>C:\...\AI&gt;ollama run qwen2.5:3b
+&gt;&gt;&gt; Can you create an empty text file called 'test.txt'?
+I can provide you with a Python script that you can run on your local machine to create an empty text file named
+'test.txt'. Please make sure you have Python installed on your machine. Here is a simple script to do this:
+
+```python
+# Create an empty text file called 'test.txt'
+open('test.txt', 'a').close()
+```</code></pre>
+
+          <p>And when queried further:</p>
+
+          <pre><code>&gt;&gt;&gt; why can't you do it for me?
+I'm sorry, but I'm currently a text-based AI assistant and don't have the capability to execute commands directly
+on your local machine to create a file. However, I can provide you with a Python script that you can run on your
+local machine to create an empty text file named 'test.txt'.</code></pre>
+
+          <p>Luckily, we can give it access to files, commands and processes through the use of tools. The LLM is given access to these tools by being put in a program loop that continually sends and fetches communication between the user and the model server.</p>
+
+          <p>This interface can be as complex or as basic as you want it to be. Most people will be familiar with the kind of Agentic AI that comes with an IDE-like interface. For the examples below we will keep it simple and run through the Windows command line.</p>
+
+          <h3>Example 1: A basic loop in Python</h3>
+
+          <pre class="code-python"><code><span class="tok-ctrl">import</span> <span class="tok-var">json</span>
+<span class="tok-ctrl">import</span> <span class="tok-var">urllib</span>.<span class="tok-var">request</span>
+<span class="tok-const">MODEL</span> = <span class="tok-str">"qwen2.5:3b"</span>
+<span class="tok-const">URL</span> = <span class="tok-str">"http://localhost:11434/api/chat"</span>
+<span class="tok-var">messages</span> = []
+<span class="tok-ctrl">while</span> <span class="tok-kw">True</span>:
+    <span class="tok-var">prompt</span> = <span class="tok-fn">input</span>(<span class="tok-str">"</span><span class="tok-esc">\n</span><span class="tok-str">You: "</span>).<span class="tok-fn">strip</span>()
+    <span class="tok-ctrl">if</span> <span class="tok-kw">not</span> <span class="tok-var">prompt</span> <span class="tok-kw">or</span> <span class="tok-var">prompt</span>.<span class="tok-fn">lower</span>() <span class="tok-kw">in</span> {<span class="tok-str">"</span><span class="tok-esc">\\</span><span class="tok-str">exit"</span>, <span class="tok-str">"</span><span class="tok-esc">\\</span><span class="tok-str">quit"</span>}:
+        <span class="tok-ctrl">break</span>
+    <span class="tok-var">messages</span>.<span class="tok-fn">append</span>({<span class="tok-str">"role"</span>: <span class="tok-str">"user"</span>, <span class="tok-str">"content"</span>: <span class="tok-var">prompt</span>})
+    <span class="tok-var">payload</span> = <span class="tok-var">json</span>.<span class="tok-fn">dumps</span>({
+        <span class="tok-str">"model"</span>: <span class="tok-const">MODEL</span>,
+        <span class="tok-str">"messages"</span>: <span class="tok-var">messages</span>,
+        <span class="tok-str">"stream"</span>: <span class="tok-kw">False</span>,
+    }).<span class="tok-fn">encode</span>(<span class="tok-str">"utf-8"</span>)
+    <span class="tok-var">req</span> = <span class="tok-var">urllib</span>.<span class="tok-var">request</span>.<span class="tok-fn">Request</span>(
+        <span class="tok-const">URL</span>,
+        <span class="tok-var">data</span>=<span class="tok-var">payload</span>,
+        <span class="tok-var">headers</span>={<span class="tok-str">"Content-Type"</span>: <span class="tok-str">"application/json"</span>},
+    )
+    <span class="tok-ctrl">with</span> <span class="tok-var">urllib</span>.<span class="tok-var">request</span>.<span class="tok-fn">urlopen</span>(<span class="tok-var">req</span>) <span class="tok-ctrl">as</span> <span class="tok-var">resp</span>:
+        <span class="tok-var">data</span> = <span class="tok-var">json</span>.<span class="tok-fn">loads</span>(<span class="tok-var">resp</span>.<span class="tok-fn">read</span>().<span class="tok-fn">decode</span>(<span class="tok-str">"utf-8"</span>))
+    <span class="tok-var">message</span> = <span class="tok-var">data</span>[<span class="tok-str">"message"</span>]
+    <span class="tok-var">messages</span>.<span class="tok-fn">append</span>(<span class="tok-var">message</span>)
+    <span class="tok-var">reply</span> = <span class="tok-var">message</span>[<span class="tok-str">"content"</span>]
+    <span class="tok-fn">print</span>(<span class="tok-str">f"</span><span class="tok-esc">\n</span><span class="tok-kw">{</span><span class="tok-var">MODEL</span><span class="tok-kw">}</span><span class="tok-str">: </span><span class="tok-kw">{</span><span class="tok-var">reply</span><span class="tok-kw">}</span><span class="tok-str">"</span>)</code></pre>
+
+          <h3>Example 2: Creating tools as functions and allowing the LLM to call them from inside the loop</h3>
+
+          <pre class="code-python"><code><span class="tok-ctrl">import</span> <span class="tok-var">json</span>
+<span class="tok-ctrl">import</span> <span class="tok-var">urllib</span>.<span class="tok-var">request</span>
+<span class="tok-const">MODEL</span> = <span class="tok-str">"qwen2.5:3b"</span>
+<span class="tok-const">URL</span> = <span class="tok-str">"http://localhost:11434/api/chat"</span>
+<span class="tok-var">messages</span> = []
+<span class="tok-const">TOOLS</span> = [
+    {
+        <span class="tok-str">"type"</span>: <span class="tok-str">"function"</span>,
+        <span class="tok-str">"function"</span>: {
+            <span class="tok-str">"name"</span>: <span class="tok-str">"Make_File"</span>,
+            <span class="tok-str">"description"</span>: <span class="tok-str">"Make a file in the current directory"</span>,
+            <span class="tok-str">"parameters"</span>: {
+                <span class="tok-str">"type"</span>: <span class="tok-str">"object"</span>,
+                <span class="tok-str">"properties"</span>: { <span class="tok-str">"file_name"</span>: {
+                    <span class="tok-str">"type"</span>: <span class="tok-str">"string"</span>,
+                    <span class="tok-str">"description"</span>: <span class="tok-str">"The name of the file"</span>
+                    }
+                },
+                <span class="tok-str">"required"</span>: [<span class="tok-str">"file_name"</span>]
+            },
+        },
+    }
+]
+<span class="tok-kw">def</span> <span class="tok-fn">Make_File</span>(<span class="tok-var">name</span>):
+    <span class="tok-fn">open</span>(<span class="tok-var">name</span>, <span class="tok-str">'a'</span>).<span class="tok-fn">close</span>()
+    <span class="tok-ctrl">return</span> <span class="tok-var">name</span> + <span class="tok-str">" created."</span>
+
+<span class="tok-ctrl">while</span> <span class="tok-kw">True</span>:
+    <span class="tok-var">prompt</span> = <span class="tok-fn">input</span>(<span class="tok-str">"</span><span class="tok-esc">\n</span><span class="tok-str">You: "</span>).<span class="tok-fn">strip</span>()
+    <span class="tok-ctrl">if</span> <span class="tok-kw">not</span> <span class="tok-var">prompt</span> <span class="tok-kw">or</span> <span class="tok-var">prompt</span>.<span class="tok-fn">lower</span>() <span class="tok-kw">in</span> {<span class="tok-str">"</span><span class="tok-esc">\\</span><span class="tok-str">exit"</span>, <span class="tok-str">"</span><span class="tok-esc">\\</span><span class="tok-str">quit"</span>}:
+        <span class="tok-ctrl">break</span>
+    <span class="tok-var">messages</span>.<span class="tok-fn">append</span>({<span class="tok-str">"role"</span>: <span class="tok-str">"user"</span>, <span class="tok-str">"content"</span>: <span class="tok-var">prompt</span>})
+    <span class="tok-ctrl">while</span> <span class="tok-kw">True</span>:
+        <span class="tok-var">payload</span> = <span class="tok-var">json</span>.<span class="tok-fn">dumps</span>({
+            <span class="tok-str">"model"</span>: <span class="tok-const">MODEL</span>,
+            <span class="tok-str">"messages"</span>: <span class="tok-var">messages</span>,
+            <span class="tok-str">"tools"</span>: <span class="tok-const">TOOLS</span>,
+            <span class="tok-str">"stream"</span>: <span class="tok-kw">False</span>,
+        }).<span class="tok-fn">encode</span>(<span class="tok-str">"utf-8"</span>)
+        <span class="tok-var">req</span> = <span class="tok-var">urllib</span>.<span class="tok-var">request</span>.<span class="tok-fn">Request</span>(
+            <span class="tok-const">URL</span>,
+            <span class="tok-var">data</span>=<span class="tok-var">payload</span>,
+            <span class="tok-var">headers</span>={<span class="tok-str">"Content-Type"</span>: <span class="tok-str">"application/json"</span>},
+        )
+        <span class="tok-ctrl">with</span> <span class="tok-var">urllib</span>.<span class="tok-var">request</span>.<span class="tok-fn">urlopen</span>(<span class="tok-var">req</span>) <span class="tok-ctrl">as</span> <span class="tok-var">resp</span>:
+            <span class="tok-var">data</span> = <span class="tok-var">json</span>.<span class="tok-fn">loads</span>(<span class="tok-var">resp</span>.<span class="tok-fn">read</span>().<span class="tok-fn">decode</span>(<span class="tok-str">"utf-8"</span>))
+        <span class="tok-var">message</span> = <span class="tok-var">data</span>[<span class="tok-str">"message"</span>]
+        <span class="tok-var">tool_calls</span> = <span class="tok-var">message</span>.<span class="tok-fn">get</span>(<span class="tok-str">"tool_calls"</span>, [])
+        <span class="tok-var">messages</span>.<span class="tok-fn">append</span>(<span class="tok-var">message</span>)
+        <span class="tok-ctrl">if</span> <span class="tok-var">tool_calls</span>:
+            <span class="tok-ctrl">for</span> <span class="tok-var">tool</span> <span class="tok-kw">in</span> <span class="tok-var">tool_calls</span>:
+                <span class="tok-var">name</span> = <span class="tok-var">tool</span>[<span class="tok-str">"function"</span>][<span class="tok-str">"name"</span>].<span class="tok-fn">upper</span>()
+                <span class="tok-var">arguments</span> = <span class="tok-var">tool</span>[<span class="tok-str">"function"</span>].<span class="tok-fn">get</span>(<span class="tok-str">"arguments"</span>, {})
+                <span class="tok-ctrl">if</span> <span class="tok-var">name</span> == <span class="tok-str">"MAKE_FILE"</span>:
+                    <span class="tok-var">result</span> = <span class="tok-fn">Make_File</span>(<span class="tok-var">arguments</span>.<span class="tok-fn">get</span>(<span class="tok-str">"file_name"</span>, <span class="tok-str">""</span>))
+                <span class="tok-ctrl">else</span>:
+                    <span class="tok-var">result</span> = <span class="tok-str">"No such tool: "</span> + <span class="tok-var">name</span>
+                <span class="tok-fn">print</span>(<span class="tok-var">result</span>)
+                <span class="tok-var">messages</span>.<span class="tok-fn">append</span>({
+                    <span class="tok-str">"role"</span>: <span class="tok-str">"tool"</span>,
+                    <span class="tok-str">"tool_name"</span>: <span class="tok-var">name</span>,
+                    <span class="tok-str">"content"</span>: <span class="tok-fn">str</span>(<span class="tok-var">result</span>)
+                })
+            <span class="tok-ctrl">continue</span>
+        <span class="tok-var">reply</span> = <span class="tok-var">message</span>.<span class="tok-fn">get</span>(<span class="tok-str">"content"</span>, <span class="tok-str">""</span>)
+        <span class="tok-fn">print</span>(<span class="tok-str">f"</span><span class="tok-esc">\n</span><span class="tok-kw">{</span><span class="tok-var">MODEL</span><span class="tok-kw">}</span><span class="tok-str">: </span><span class="tok-kw">{</span><span class="tok-var">reply</span><span class="tok-kw">}</span><span class="tok-str">"</span>)
+        <span class="tok-ctrl">break</span></code></pre>
+
+          <h3>A break-down of the example</h3>
+
+          <ul>
+            <li>Outer loop starts.</li>
+            <li>We prompt the user to enter some text and add that text to the message list (which acts as a context of the entire conversation so far).</li>
+            <li>Inner loop starts.</li>
+            <li>We send that payload to the API endpoint along with a list of tools it has access to.</li>
+            <li>The model responds to the text and decides if it needs to call any of the available tools from the list of tool descriptions it was given.</li>
+            <li>The API endpoint sends the model's response back in JSON. The response may or may not contain a request to run a tool, depending on the course of action the model has 'decided' to take.
+              <ul>
+                <li>If it is calling a tool, we need to execute the related function and return the output to the model for it to reevaluate. Tool calls run in a for loop to make sure they are all executed if the model calls multiple. Each tool call is appended to the messages list (so the model has 'memory' of what it previously did).</li>
+                <li>Once all the tools are called, the script uses <code>continue</code> to return to the start of the inner loop. This sends the results of all the tool calls back.</li>
+              </ul>
+            </li>
+            <li>If the model doesn't request any additional tools, the entire <code>if tool_calls</code> section is skipped and the <code>continue</code> that brings it back to the start of the inner loop is not reached.</li>
+            <li>We decode the message and display it for the user.</li>
+            <li>We break from the inner loop and the outer loop restarts.</li>
+          </ul>
+
+          <p>And then the response when we actually run it:</p>
+
+          <pre><code>PS C:\...\AI&gt; python Loop.py
+
+You: make a file called 'hello.txt' and a file called 'hello1.txt'
+hello.txt created.
+hello1.txt created.
+
+qwen2.5:3b: Both files 'hello.txt' and 'hello1.txt' have been created successfully.</code></pre>
+
+          <h3>An additional note</h3>
+
+          <p>The <code>Make_File</code> function has no actual verification that the files we've created exist; it just returns successful. This is alright for a test because I am working in the directory and I can actually see the files being created. For a proper implementation of this function you may want to add something along the lines of "if file name does not exist return 'file not created'". The model bases its response on what information the function returns to it — at this stage it can't go and actually check the files itself.</p>
+
+          <p>This is the basis of creating an Agentic AI!</p>
+
+          <p>There are also many open source Agentic layers that you can plug an LLM into if you don't want to write one from scratch, like:</p>
+
+          <ul>
+            <li>Software development:
+              <ul>
+                <li>Cline</li>
+                <li>Roo Code</li>
+              </ul>
+            </li>
+            <li>Penetration testing:
+              <ul>
+                <li>Artex</li>
+                <li>PentAGI</li>
+              </ul>
+            </li>
+            <li>Misc:
+              <ul>
+                <li>Blender MCP</li>
+                <li>UI-TARS Desktop</li>
+              </ul>
+            </li>
+          </ul>
+
+          <h2>Why choose self-hosted over a cloud model subscription?</h2>
+
+          <p>The main feature is security and control of your data.</p>
+
+          <p>A local model with Ollama is secure in the sense that it isn't sending your data off to a third-party server for processing, which can potentially leave you open to having PII (personally identifiable information) and other sensitive data exposed [2][3]. This is ideal for many companies that would like to use AI tooling in their work. But it does run an HTTPS server and store logs on your machine, so all the usual security precautions like firewall rules and access control still apply [1].</p>
+
+          <p>I also briefly cover this topic in <a href="https://return16.com/mainframe/posts/mixed-feelings-ibm-bob-omegamon.html">a blog post about using IBM's Bob AI</a>, which is a commercial Agentic AI tool.</p>
+
+          <p>There are additional advantages like customizability — as shown in the coding examples above, whatever we can do in a Python function we can make into a tool for the model to use.</p>
+
+          <p>And costs — depending on your set-up and how large-scale you want to run.</p>
+
+          <table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin:1.5rem 0;border:2px solid var(--border-strong);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);">
+            <thead>
+              <tr style="background:linear-gradient(135deg,var(--pink-pale) 0%,var(--lavender) 100%);border-bottom:2px solid var(--border-strong);">
+                <th style="text-align:left;padding:0.75rem 1rem;font-weight:600;color:var(--text-secondary);">Advantages of self-hosting</th>
+                <th style="text-align:left;padding:0.75rem 1rem;font-weight:600;color:var(--text-secondary);">Disadvantages of self-hosting</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="background:var(--pink-card);border-bottom:1px solid var(--border-mid);">
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Data privacy</td>
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Less powerful models</td>
+              </tr>
+              <tr style="background:var(--pink-bg);border-bottom:1px solid var(--border-mid);">
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Customizability</td>
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Operational complexity</td>
+              </tr>
+              <tr style="background:var(--pink-card);">
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Cost (if you already have computer hardware you can use) and no cost-per-token</td>
+                <td style="padding:0.75rem 1rem;vertical-align:top;">Cost (if you don't have computer hardware you can use)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h2>Resources</h2>
+
+          <p>[1] Liu, Z.-H., Hu, L., Tang, Y., Zhou, T.-Q., Liu, F., &amp; Cai, Z. (2026). Exploring and exploiting security vulnerabilities in self-hosted LLM services. In Proceedings of the ACM Web Conference 2026 (pp. 2535–2546). Association for Computing Machinery. <a href="https://doi.org/10.1145/3774904.3792097" target="_blank" rel="noopener">https://doi.org/10.1145/3774904.3792097 ↗</a></p>
+
+          <p>[2] Staab, R., Vero, M., Balunović, M., &amp; Vechev, M. (2024). Beyond memorization: Violating privacy via inference with large language models. In Twelfth International Conference on Learning Representations (ICLR 2024). <a href="https://arxiv.org/pdf/2310.07298" target="_blank" rel="noopener">https://arxiv.org/pdf/2310.07298 ↗</a></p>
+
+          <p>[3] Lukas, N., Salem, A., Sim, R., Tople, S., Wutschitz, L., &amp; Zanella-Béguelin, S. (2023). Analyzing leakage of personally identifiable information in language models. In 2023 IEEE Symposium on Security and Privacy (SP) (pp. 346–363). IEEE. <a href="https://arxiv.org/pdf/2302.00539" target="_blank" rel="noopener">https://arxiv.org/pdf/2302.00539 ↗</a></p>
+
+          <h3>Ollama Documentation</h3>
+
+          <ul>
+            <li><a href="https://docs.ollama.com/quickstart" target="_blank" rel="noopener">https://docs.ollama.com/quickstart ↗</a></li>
+            <li><a href="https://docs.ollama.com/api/chat" target="_blank" rel="noopener">https://docs.ollama.com/api/chat ↗</a></li>
+          </ul>
+
+        </div>
+      </article>
+
+      <div class="post-footer">
+        <a href="../../computing/index.html" class="back-link">← Back to Computing &amp; Tech</a>
+        <a href="../../index.html" class="back-link">← All posts</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <img src="../../images/pink-bow.png" alt="" class="footer-bow" width="36" height="36">
+      <p class="footer-text">Return 16 &mdash; a personal tech blog</p>
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="../../index.html">Home</a>
+        <a href="../../mainframe/index.html">Mainframe</a>
+        <a href="../../computing/index.html">Computing &amp; Tech</a>
+        <a href="../../mathematics/index.html">Mathematics</a>
+        <a href="../../resources.html">Resources</a>
+        <a href="../../history.html">Post History</a>
+        <a href="../../about.html">About</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    function toggleNav(btn) {
+      const nav = document.getElementById('main-nav');
+      const open = nav.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    }
+  </script>
+</body>
+</html>

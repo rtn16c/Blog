@@ -52,16 +52,30 @@
           <input class="tag-filter__input" id="tag-search" type="search" placeholder="e.g. history, programming…" aria-label="Search tags">
           <div class="tag-filter__tags" aria-label="Available tags">
             <button class="tag-filter__btn active" data-tag="">All</button>
+            <button class="tag-filter__btn" data-tag="ollama">ollama</button>
+            <button class="tag-filter__btn" data-tag="llm">llm</button>
+            <button class="tag-filter__btn" data-tag="python">python</button>
+            <button class="tag-filter__btn" data-tag="agentic-ai">agentic-ai</button>
+            <button class="tag-filter__btn" data-tag="self-hosting">self-hosting</button>
           </div>
         </div>
         <p class="tag-filter__count" aria-live="polite"></p>
       </div>
 
       <div class="post-grid" id="post-grid">
-        <div style="text-align:center; padding: 3rem 0; color: var(--text-muted);" id="coming-soon">
-          <img src="../images/pink-bow.png" alt="" style="width:48px; margin: 0 auto 1rem; opacity:0.5;">
-          <p style="font-family: var(--font-mono); font-size: 0.875rem;">Coming soon — posts about computing history, programming, and life in tech.</p>
-        </div>
+
+        <article class="post-card">
+          <div class="post-card__content">
+            <div class="post-card__category">AI</div>
+            <h2 class="post-card__title"><a href="posts/running-local-llms-ollama-agentic-ai.html">Running Local LLMs with Ollama and Python: From CLI Chat to Agentic AI</a></h2>
+            <p class="post-card__excerpt">How to run a local LLM on Windows 11 with Ollama, then build a basic agentic AI loop in Python by giving the model tools — plus the pros and cons of self-hosting.</p>
+            <div class="post-card__meta">
+              <time class="post-date" datetime="2026-12-23">23 Dec 2026</time>
+              <span class="tag">ollama</span><span class="tag">llm</span><span class="tag">python</span><span class="tag">agentic-ai</span><span class="tag">self-hosting</span>
+            </div>
+          </div>
+        </article>
+
       </div>
 
     </div>
